@@ -32,6 +32,22 @@ describe('cosineSimilarity', () => {
     const b = [1, 0];
     expect(cosineSimilarity(a, b)).toBeCloseTo(1, 10);
   });
+
+  it('single-element vectors', () => {
+    expect(cosineSimilarity([3], [5])).toBeCloseTo(1, 10);
+    expect(cosineSimilarity([3], [-5])).toBeCloseTo(-1, 10);
+  });
+
+  it('negative vector similarity is computed correctly', () => {
+    const a = [1, 1];
+    const b = [-1, -1];
+    expect(cosineSimilarity(a, b)).toBeCloseTo(-1, 10);
+
+    const c = [1, 0];
+    const d = [-0.5, 0.5];
+    // angle > 90 degrees, should be negative
+    expect(cosineSimilarity(c, d)).toBeLessThan(0);
+  });
 });
 
 describe('l2Normalize', () => {
@@ -66,5 +82,18 @@ describe('l2Normalize', () => {
     const v = [3, 4];
     l2Normalize(v);
     expect(v).toEqual([3, 4]);
+  });
+
+  it('single-element vectors', () => {
+    const result = l2Normalize([5]);
+    expect(result).toEqual([1]);
+  });
+
+  it('large (1536-dim) vectors produce correct unit norm after l2Normalize', () => {
+    const v = Array.from({ length: 1536 }, (_, i) => Math.sin(i));
+    const normalized = l2Normalize(v);
+    const magnitude = Math.sqrt(normalized.reduce((sum, x) => sum + x * x, 0));
+    expect(magnitude).toBeCloseTo(1, 10);
+    expect(normalized).toHaveLength(1536);
   });
 });

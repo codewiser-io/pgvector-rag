@@ -1,4 +1,3 @@
-/** Counting semaphore for concurrency control. */
 export class Semaphore {
   private count = 0;
   private readonly queue: Array<() => void> = [];
@@ -7,7 +6,6 @@ export class Semaphore {
     this.max = Math.max(1, max);
   }
 
-  /** Acquire a permit. Resolves immediately if slots are available, otherwise waits. */
   acquire(): Promise<void> {
     if (this.count < this.max) {
       this.count++;
@@ -21,7 +19,6 @@ export class Semaphore {
     );
   }
 
-  /** Release a permit, unblocking one waiter if any. */
   release(): void {
     this.count = Math.max(0, this.count - 1);
     const next = this.queue.shift();

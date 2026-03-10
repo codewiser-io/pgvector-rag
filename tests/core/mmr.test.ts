@@ -1,18 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { selectMMR } from '../../src/core/mmr.js';
-import type { ScoredChunk } from '../../src/types.js';
-
-const makeChunk = (
-  index: number,
-  score: number,
-  embedding?: number[],
-  content = `Chunk ${index}`,
-): ScoredChunk => ({
-  chunkIndex: index,
-  content,
-  score,
-  embedding,
-});
+import { makeChunk } from '../helpers.js';
 
 describe('selectMMR', () => {
   it('returns empty array for empty candidates', () => {
@@ -86,5 +74,35 @@ describe('selectMMR', () => {
     const originalLength = candidates.length;
     selectMMR(candidates, 1, 0.7);
     expect(candidates).toHaveLength(originalLength);
+  });
+
+  it('mixed embeddings (some have, some do not) falls back to Jaccard', () => {
+    const candidates = [
+      makeChunk(0, 0.9, [1, 0, 0], 'machine learning basics'),
+      makeChunk(1, 0.85, undefined, 'deep learning neural networks'),
+      makeChunk(2, 0.8, [0, 0, 1], 'cooking recipes for dinner'),
+    ];
+    // Because not all have embeddings, it should fall back to token-based MMR
+    const result = selectMMR(candidates, 2, 0.5);
+    expect(result).toHaveLength(2);
+  });
+
+  it('all candidates with score=0 still works', () => {
+    const candidates = [
+      makeChunk(0, 0, [1, 0]),
+      makeChunk(1, 0, [0, 1]),
+      makeChunk(2, 0, [1, 1]),
+    ];
+    const result = selectMMR(candidates, 2, 0.7);
+    expect(result).toHaveLength(2);
+  });
+
+  it('k=0 returns empty', () => {
+    const candidates = [
+      makeChunk(0, 0.9, [1, 0]),
+      makeChunk(1, 0.8, [0, 1]),
+    ];
+    const result = selectMMR(candidates, 0, 0.7);
+    expect(result).toEqual([]);
   });
 });

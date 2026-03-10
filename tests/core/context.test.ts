@@ -65,4 +65,32 @@ describe('buildContext', () => {
     buildContext(chunks, 5000);
     expect(chunks).toEqual(original);
   });
+
+  it('single chunk with large index', () => {
+    const chunks = [{ chunkIndex: 9999, content: 'Far away chunk' }];
+    const result = buildContext(chunks, 5000);
+    expect(result).toBe('[9999] Far away chunk');
+  });
+
+  it('maxChars=0 returns empty', () => {
+    const chunks = [{ chunkIndex: 0, content: 'Hello' }];
+    const result = buildContext(chunks, 0);
+    expect(result).toBe('');
+  });
+
+  it('many consecutive chunks have no separators', () => {
+    const chunks = [
+      { chunkIndex: 0, content: 'A' },
+      { chunkIndex: 1, content: 'B' },
+      { chunkIndex: 2, content: 'C' },
+      { chunkIndex: 3, content: 'D' },
+    ];
+    const result = buildContext(chunks, 5000);
+    expect(result).not.toContain('---');
+    // Consecutive chunks use \n\n, not ---
+    expect(result).toContain('[0] A');
+    expect(result).toContain('[1] B');
+    expect(result).toContain('[2] C');
+    expect(result).toContain('[3] D');
+  });
 });

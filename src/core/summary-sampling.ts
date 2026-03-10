@@ -1,15 +1,5 @@
 import type { ScoredChunk } from '../types.js';
 
-/**
- * Select representative chunks from different document sections for summaries.
- *
- * Divides chunks into buckets by `chunkIndex` and picks the highest-scoring
- * chunk from each bucket. This ensures coverage across the whole document.
- *
- * @param candidates - Scored chunks.
- * @param bucketSize - Width of each bucket (default 12).
- * @param maxReps - Maximum representatives to return (default 40).
- */
 export const selectSummaryRepresentatives = (
   candidates: ScoredChunk[],
   bucketSize = 12,
@@ -31,7 +21,12 @@ export const selectSummaryRepresentatives = (
 
   const representatives: ScoredChunk[] = [];
   for (const bucket of buckets.values()) {
-    const best = bucket.sort((a, b) => b.score - a.score)[0];
+    let best = bucket[0];
+    for (let i = 1; i < bucket.length; i++) {
+      if (bucket[i].score > best.score) {
+        best = bucket[i];
+      }
+    }
     representatives.push(best);
   }
 

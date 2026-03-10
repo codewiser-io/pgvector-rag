@@ -65,6 +65,15 @@ describe('detectChunkType', () => {
     const text = 'Some intro.\n- item a\n- item b\n- item c';
     expect(detectChunkType(text)).toBe('list');
   });
+
+  it('unicode bullet points (\u2022) detected as list', () => {
+    expect(detectChunkType('\u2022 First item\n\u2022 Second item')).toBe('list');
+  });
+
+  it('chunk with only heading detected correctly', () => {
+    expect(detectChunkType('# Just a Heading')).toBe('heading');
+    expect(detectChunkType('OVERVIEW')).toBe('heading');
+  });
 });
 
 describe('chunk', () => {
@@ -138,5 +147,21 @@ describe('chunk', () => {
     const result = chunk(text);
     expect(result[0].content).toBe('HelloWorld');
     expect(result[1].content).toBe('SectionTwo');
+  });
+
+  it('triple+ newlines treated as section boundary', () => {
+    const text = 'Section one.\n\n\n\nSection two.';
+    const result = chunk(text);
+    expect(result).toHaveLength(2);
+    expect(result[0].content).toBe('Section one.');
+    expect(result[1].content).toBe('Section two.');
+  });
+
+  it('empty sections between double-newlines are filtered', () => {
+    const text = 'A.\n\n\n\n\n\nB.';
+    const result = chunk(text);
+    expect(result).toHaveLength(2);
+    expect(result[0].content).toBe('A.');
+    expect(result[1].content).toBe('B.');
   });
 });

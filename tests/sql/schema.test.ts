@@ -32,6 +32,16 @@ describe('createChunksTableSQL', () => {
     );
   });
 
+  it('default dimensions is 1536', () => {
+    const { text } = createChunksTableSQL();
+    expect(text).toContain('vector(1536)');
+  });
+
+  it('table name with underscores accepted', () => {
+    const { text } = createChunksTableSQL({ tableName: 'my_custom_chunks_table' });
+    expect(text).toContain('"my_custom_chunks_table"');
+  });
+
   it('includes all required columns', () => {
     const { text } = createChunksTableSQL();
     expect(text).toContain('id TEXT PRIMARY KEY');

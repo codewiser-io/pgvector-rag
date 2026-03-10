@@ -112,4 +112,22 @@ describe('hybridSearchSQL', () => {
     expect(text).toContain("phraseto_tsquery('english'");
     expect(text).toContain('phrase_rank');
   });
+
+  it('empty embedding array produces valid SQL', () => {
+    const { text, params } = hybridSearchSQL({
+      ...baseOptions,
+      embedding: [],
+    });
+    expect(params[0]).toBe('[]');
+    expect(text).toContain('$1::vector');
+  });
+
+  it('rrfK parameter is placed correctly', () => {
+    const { params } = hybridSearchSQL({
+      ...baseOptions,
+      rrfK: 100,
+    });
+    // rrfK is $7
+    expect(params[6]).toBe(100);
+  });
 });

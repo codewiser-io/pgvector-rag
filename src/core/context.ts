@@ -1,11 +1,3 @@
-/**
- * Build a formatted context string from scored chunks.
- *
- * - Sorts by `chunkIndex` for document order.
- * - Formats each chunk as `[index] content`.
- * - Inserts `---` separators when there are gaps (non-consecutive indices).
- * - Respects a character budget.
- */
 export const buildContext = (
   chunks: { chunkIndex: number; content: string }[],
   maxChars: number,
@@ -13,7 +5,8 @@ export const buildContext = (
   if (chunks.length === 0) return '';
 
   const sorted = [...chunks].sort((a, b) => a.chunkIndex - b.chunkIndex);
-  let context = '';
+  const parts: string[] = [];
+  let totalLength = 0;
   let lastIndex = -1;
 
   for (const chunk of sorted) {
@@ -21,25 +14,23 @@ export const buildContext = (
 
     let prefix = '';
     if (lastIndex === -1) {
-      // First chunk — no prefix
       prefix = '';
     } else if (chunk.chunkIndex === lastIndex + 1) {
-      // Consecutive — simple paragraph break
       prefix = '\n\n';
     } else {
-      // Gap — visual separator
       prefix = '\n\n---\n\n';
     }
 
     const formatted = prefix + chunkText;
 
-    if (context.length + formatted.length > maxChars) {
+    if (totalLength + formatted.length > maxChars) {
       break;
     }
 
-    context += formatted;
+    parts.push(formatted);
+    totalLength += formatted.length;
     lastIndex = chunk.chunkIndex;
   }
 
-  return context;
+  return parts.join('');
 };

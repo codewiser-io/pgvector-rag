@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { selectSummaryRepresentatives } from '../../src/core/summary-sampling.js';
-import type { ScoredChunk } from '../../src/types.js';
-
-const makeChunk = (index: number, score: number): ScoredChunk => ({
-  chunkIndex: index,
-  content: `Chunk ${index}`,
-  score,
-});
+import { makeChunk } from '../helpers.js';
 
 describe('selectSummaryRepresentatives', () => {
   it('returns empty array for empty input', () => {

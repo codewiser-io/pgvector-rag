@@ -1,15 +1,6 @@
 import type { HybridSearchOptions, SQLQuery } from '../types.js';
+import { quoteName } from './validate.js';
 
-/**
- * Generate a parameterized hybrid search SQL query combining:
- * - **Vector similarity** (cosine distance via pgvector `<=>`).
- * - **Full-text search** (BM25 via `ts_rank_cd` + `plainto_tsquery`).
- * - **Phrase matching** (via `phraseto_tsquery`).
- *
- * Results are fused using Reciprocal Rank Fusion (RRF).
- *
- * Returns `{ text, params }` ready for any PostgreSQL client.
- */
 export const hybridSearchSQL = (options: HybridSearchOptions): SQLQuery => {
   const {
     tableName = 'document_chunks',
@@ -67,25 +58,17 @@ ORDER BY rrf_score DESC
 LIMIT $10`;
 
   const params: unknown[] = [
-    vectorString,       // $1
-    queryText,          // $2
-    documentId,         // $3
-    simThreshold,       // $4
-    bm25Threshold,      // $5
-    weights.vector,     // $6
-    rrfK,               // $7
-    weights.phrase,     // $8
-    weights.bm25,       // $9
-    limit,              // $10
+    vectorString,
+    queryText,
+    documentId,
+    simThreshold,
+    bm25Threshold,
+    weights.vector,
+    rrfK,
+    weights.phrase,
+    weights.bm25,
+    limit,
   ];
 
   return { text: text.trim(), params };
-};
-
-/** Quote a SQL identifier to prevent injection. Only allows `[a-zA-Z0-9_]`. */
-const quoteName = (name: string): string => {
-  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
-    throw new Error(`Invalid SQL identifier: ${name}`);
-  }
-  return `"${name}"`;
 };

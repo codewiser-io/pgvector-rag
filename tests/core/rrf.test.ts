@@ -34,6 +34,18 @@ describe('getRRFWeights', () => {
     const weights = getRRFWeights('Build something', 'instructional', customConfig);
     expect(weights.vector).toBe(5);
   });
+
+  it('definitional query type returns correct weights', () => {
+    // definitional is not instructional, so it falls through to the factual/short/informational logic
+    const weights = getRRFWeights('What is a binary tree?', 'definitional');
+    // "What is..." is factual, so bm25 should be boosted
+    expect(weights.bm25).toBe(2.0);
+  });
+
+  it('query with mixed case still detected correctly', () => {
+    const weights = getRRFWeights('WHAT IS photosynthesis?', undefined);
+    expect(weights.bm25).toBe(2.0);
+  });
 });
 
 describe('getThresholds', () => {

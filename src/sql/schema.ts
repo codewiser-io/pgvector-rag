@@ -1,11 +1,6 @@
 import type { SchemaOptions, SQLQuery } from '../types.js';
+import { assertValidName } from './validate.js';
 
-/**
- * Generate CREATE TABLE SQL for a pgvector chunks table.
- *
- * Includes columns: `id`, `document_id`, `chunk_index`, `content`,
- * `embedding` (vector), `content_tsv` (tsvector), and `metadata` (jsonb).
- */
 export const createChunksTableSQL = (options?: SchemaOptions): SQLQuery => {
   const tableName = options?.tableName ?? 'document_chunks';
   const dimensions = options?.dimensions ?? 1536;
@@ -28,9 +23,6 @@ CREATE TABLE IF NOT EXISTS "${tableName}" (
   return { text: text.trim(), params: [] };
 };
 
-/**
- * Generate CREATE INDEX SQL for HNSW vector index and GIN text search index.
- */
 export const createIndexesSQL = (options?: SchemaOptions): SQLQuery[] => {
   const tableName = options?.tableName ?? 'document_chunks';
   assertValidName(tableName);
@@ -49,10 +41,4 @@ export const createIndexesSQL = (options?: SchemaOptions): SQLQuery[] => {
       params: [],
     },
   ];
-};
-
-const assertValidName = (name: string): void => {
-  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
-    throw new Error(`Invalid SQL identifier: ${name}`);
-  }
 };

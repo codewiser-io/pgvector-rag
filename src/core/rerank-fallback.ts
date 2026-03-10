@@ -19,16 +19,6 @@ const findMinSpan = (termPositions: number[][]): number => {
   return all[all.length - 1] - all[0];
 };
 
-/**
- * Legacy term-frequency + proximity reranker.
- *
- * Scores each candidate based on:
- * 1. **Coverage** — fraction of query terms found in the chunk.
- * 2. **Frequency** — total occurrences of query terms.
- * 3. **Proximity** — how close query terms appear to each other.
- *
- * Use as a fallback when a cross-encoder reranker is unavailable.
- */
 export const legacyRerank = (
   query: string,
   candidates: ScoredChunk[],
@@ -46,6 +36,10 @@ export const legacyRerank = (
     return candidates.slice(0, topN);
   }
 
+  const termRegexes = queryTerms.map(
+    (term) => new RegExp(`\\b${escapeRegex(term)}\\w*\\b`, 'g'),
+  );
+
   return candidates
     .map((candidate) => {
       const contentLower = candidate.content.toLowerCase();
@@ -53,8 +47,8 @@ export const legacyRerank = (
       let termsFound = 0;
       const termPositions: number[][] = [];
 
-      for (const term of queryTerms) {
-        const regex = new RegExp(`\\b${escapeRegex(term)}\\w*\\b`, 'g');
+      for (const regex of termRegexes) {
+        regex.lastIndex = 0;
         let match;
         const positions: number[] = [];
 

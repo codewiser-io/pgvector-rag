@@ -1,4 +1,3 @@
-/** Compute cosine similarity between two vectors. Returns a value in [-1, 1]. */
 export const cosineSimilarity = (a: number[], b: number[]): number => {
   let dot = 0;
   let magA = 0;
@@ -11,11 +10,10 @@ export const cosineSimilarity = (a: number[], b: number[]): number => {
     magB += b[i] * b[i];
   }
 
-  const denom = Math.sqrt(magA) * Math.sqrt(magB) || 1;
+  const denom = Math.sqrt(magA * magB) || 1;
   return dot / denom;
 };
 
-/** L2-normalize a vector (unit length). Returns a new array. */
 export const l2Normalize = (vector: number[]): number[] => {
   let mag = 0;
   for (const v of vector) mag += v * v;

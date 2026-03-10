@@ -1,6 +1,5 @@
 import type { RAGConfig } from '../types.js';
 
-/** Production-tuned default configuration extracted from a real RAG pipeline. */
 export const DEFAULT_CONFIG: Readonly<RAGConfig> = Object.freeze({
   simThreshold: 0.15,
   bm25Threshold: 0.001,
@@ -42,7 +41,6 @@ export const DEFAULT_CONFIG: Readonly<RAGConfig> = Object.freeze({
   rrfWeightsInformational: { vector: 2.5, phrase: 1.0, bm25: 1.0 },
 });
 
-/** Create a config by merging partial overrides into DEFAULT_CONFIG. */
 export const createConfig = (overrides?: Partial<RAGConfig>): RAGConfig => {
   if (!overrides) return { ...DEFAULT_CONFIG };
 

@@ -40,6 +40,40 @@ describe('normalizeScores', () => {
     ];
     expect(normalizeScores(rows)[0].embedding).toEqual([1, 2, 3]);
   });
+
+  it('multiple rows all converted correctly', () => {
+    const rows: ChunkRow[] = [
+      { rrfScore: 0.9, id: 'a', chunkIndex: 0, content: 'First' },
+      { rrfScore: 0.7, id: 'b', chunkIndex: 1, content: 'Second' },
+      { rrfScore: 0.3, id: 'c', chunkIndex: 2, content: 'Third' },
+    ];
+    const result = normalizeScores(rows);
+    expect(result).toHaveLength(3);
+    expect(result[0]).toEqual({ chunkIndex: 0, content: 'First', score: 0.9, embedding: undefined });
+    expect(result[1]).toEqual({ chunkIndex: 1, content: 'Second', score: 0.7, embedding: undefined });
+    expect(result[2]).toEqual({ chunkIndex: 2, content: 'Third', score: 0.3, embedding: undefined });
+  });
+
+  it('undefined embedding stays undefined', () => {
+    const rows: ChunkRow[] = [
+      { rrfScore: 0.5, id: 'a', chunkIndex: 0, content: 'test' },
+    ];
+    const result = normalizeScores(rows);
+    expect(result[0].embedding).toBeUndefined();
+  });
+
+  it('large batch of rows', () => {
+    const rows: ChunkRow[] = Array.from({ length: 100 }, (_, i) => ({
+      rrfScore: i / 100,
+      id: `id-${i}`,
+      chunkIndex: i,
+      content: `Content ${i}`,
+    }));
+    const result = normalizeScores(rows);
+    expect(result).toHaveLength(100);
+    expect(result[50].score).toBeCloseTo(0.5, 10);
+    expect(result[50].chunkIndex).toBe(50);
+  });
 });
 
 describe('deduplicateByIndex', () => {

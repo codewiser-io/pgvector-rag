@@ -1,16 +1,6 @@
 import type { ScoredChunk } from '../types.js';
 import { cosineSimilarity } from './vector-math.js';
 
-/**
- * Maximal Marginal Relevance (MMR) selection.
- *
- * Balances relevance (score) against diversity (inter-chunk similarity).
- * Falls back to Jaccard token similarity when embeddings are unavailable.
- *
- * @param candidates - Scored chunks from retrieval/reranking.
- * @param k - Number of chunks to select.
- * @param lambda - Trade-off: 1 = pure relevance, 0 = pure diversity.
- */
 export const selectMMR = (
   candidates: ScoredChunk[],
   k: number,
@@ -33,13 +23,13 @@ export const selectMMR = (
 
     for (let i = 0; i < remaining.length; i++) {
       const candidate = remaining[i];
-      const redundancy = selected.length
-        ? Math.max(
-            ...selected.map((s) =>
-              cosineSimilarity(candidate.embedding!, s.embedding!),
-            ),
-          )
-        : 0;
+      let redundancy = 0;
+      if (selected.length) {
+        for (const s of selected) {
+          const sim = cosineSimilarity(candidate.embedding!, s.embedding!);
+          if (sim > redundancy) redundancy = sim;
+        }
+      }
       const mmrScore = lambda * candidate.score - (1 - lambda) * redundancy;
 
       if (mmrScore > bestScore) {
@@ -79,23 +69,25 @@ const selectMMRWithTokens = (
   lambda: number,
 ): ScoredChunk[] => {
   const tokenSets = candidates.map((c) => tokenize(c.content));
-  const selectedIndices: number[] = [];
+  const selectedIndices = new Set<number>();
 
   while (
-    selectedIndices.length < k &&
-    selectedIndices.length < candidates.length
+    selectedIndices.size < k &&
+    selectedIndices.size < candidates.length
   ) {
     let bestIdx = -1;
     let bestScore = -Infinity;
 
     for (let i = 0; i < candidates.length; i++) {
-      if (selectedIndices.includes(i)) continue;
+      if (selectedIndices.has(i)) continue;
 
-      const similarity = selectedIndices.length
-        ? Math.max(
-            ...selectedIndices.map((j) => jaccard(tokenSets[i], tokenSets[j])),
-          )
-        : 0;
+      let similarity = 0;
+      if (selectedIndices.size) {
+        for (const j of selectedIndices) {
+          const sim = jaccard(tokenSets[i], tokenSets[j]);
+          if (sim > similarity) similarity = sim;
+        }
+      }
       const mmrScore =
         lambda * candidates[i].score - (1 - lambda) * similarity;
 
@@ -106,8 +98,8 @@ const selectMMRWithTokens = (
     }
 
     if (bestIdx === -1) break;
-    selectedIndices.push(bestIdx);
+    selectedIndices.add(bestIdx);
   }
 
-  return selectedIndices.map((i) => candidates[i]);
+  return Array.from(selectedIndices).map((i) => candidates[i]);
 };

@@ -1,6 +1,5 @@
 import type { ChunkRow, ScoredChunk } from '../types.js';
 
-/** Convert raw chunk rows (from hybrid search) into ScoredChunk objects using the RRF score. */
 export const normalizeScores = (chunks: ChunkRow[]): ScoredChunk[] => {
   return chunks.map((chunk) => ({
     chunkIndex: chunk.chunkIndex,
@@ -10,7 +9,6 @@ export const normalizeScores = (chunks: ChunkRow[]): ScoredChunk[] => {
   }));
 };
 
-/** Deduplicate items by `chunkIndex`, keeping the highest-scoring entry per index. */
 export const deduplicateByIndex = (items: ScoredChunk[]): ScoredChunk[] => {
   const seen = new Map<number, ScoredChunk>();
 

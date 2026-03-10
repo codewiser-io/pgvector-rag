@@ -79,6 +79,39 @@ describe('upsertChunksSQL', () => {
       'Invalid SQL identifier',
     );
   });
+
+  it('single chunk batch', () => {
+    const single: UpsertChunk[] = [
+      {
+        id: 'chunk-single',
+        documentId: 'doc-1',
+        chunkIndex: 0,
+        content: 'Only chunk',
+        embedding: [0.1],
+      },
+    ];
+    const { text, params } = upsertChunksSQL(single);
+    expect(params).toHaveLength(6);
+    expect(text).toContain('$1');
+    expect(text).toContain('$6');
+    expect(text).not.toContain('$7');
+  });
+
+  it('chunk with empty metadata object', () => {
+    const chunks: UpsertChunk[] = [
+      {
+        id: 'chunk-empty-meta',
+        documentId: 'doc-1',
+        chunkIndex: 0,
+        content: 'Content',
+        embedding: [0.5],
+        metadata: {},
+      },
+    ];
+    const { params } = upsertChunksSQL(chunks);
+    // metadata is the 6th param
+    expect(params[5]).toBe('{}');
+  });
 });
 
 describe('deleteChunksSQL', () => {
